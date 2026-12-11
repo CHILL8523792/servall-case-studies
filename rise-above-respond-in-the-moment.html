@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rise Above: Respond in the Moment</title>
+<style>
+  :root{--plum:#4b2a63;--deep:#2b1740;--gold:#e8a33d;--sky:#5aa9c9;--ink:#2e2937;--line:#d8d0e2;--bg:#faf7fc;--ok:#2e9461;--mid:#c98a1b;--bad:#c94a48}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,-apple-system,Arial,sans-serif;line-height:1.5}
+  header{background:linear-gradient(135deg,var(--deep),var(--plum));color:#fff;padding:28px 20px 26px;border-bottom:5px solid var(--gold)}
+  header div,main,footer{max-width:900px;margin:0 auto}
+  .tag{margin:0 0 4px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  h1{margin:0;font-size:clamp(1.5rem,4.2vw,2.2rem);line-height:1.15}
+  header p{margin:8px 0 0;color:#eadff3;max-width:640px}
+  main{padding:22px 20px 34px}
+  button{font:inherit;cursor:pointer}
+  .status{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .status span{background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:600;font-size:.92rem}
+  .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .person{background:#fff;border:3px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;color:var(--ink)}
+  .person:hover{border-color:var(--plum)}
+  .person:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+  .av{width:62px;height:62px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.4rem}
+  .person b{display:block;font-size:1.05rem}
+  .person small{display:block;color:#6f6680;font-size:.85rem}
+  .person .state{display:inline-block;margin-top:8px;font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 10px;background:#efe9f5;color:#6f6680}
+  .person.done{border-color:var(--ok)} .person.done .state{background:#e4f3ea;color:var(--ok)}
+  .person.partial{border-color:var(--mid)} .person.partial .state{background:#fbf0d9;color:#8a5f0d}
+  .card{background:#fff;border:3px solid var(--line);border-radius:14px;padding:20px 22px}
+  .card:focus{outline:none}
+  .who{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  .who .av{margin:0;flex:none}
+  .who h2{margin:0;font-size:1.25rem} .who p{margin:0;color:#6f6680;font-size:.92rem}
+  .setup{margin:0 0 12px}
+  .bubble{position:relative;background:#f1eaf7;border-radius:14px 14px 14px 4px;padding:12px 16px;margin:0 0 14px;font-size:1.08rem;max-width:640px}
+  .bubble.you{background:#e6f2f7;border-radius:14px 14px 4px 14px;margin-left:auto}
+  .bubble b{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#6f6680}
+  .ask{font-weight:700;margin:4px 0 10px}
+  .opts{display:grid;gap:10px}
+  .opt{text-align:left;background:#fff;border:3px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink);font-size:1rem}
+  .opt:hover{border-color:var(--sky);background:#f3fafd}
+  .coach{border-radius:10px;padding:12px 16px;margin:0 0 14px;border-left:6px solid var(--mid);background:#fbf5e6}
+  .coach.ok{border-left-color:var(--ok);background:#e9f5ee} .coach.bad{border-left-color:var(--bad);background:#fbecec}
+  .coach b{display:block}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .btn{border:2px solid var(--plum);background:var(--plum);color:#fff;font-weight:700;border-radius:8px;padding:9px 22px;font-size:1rem}
+  .btn.ghost{background:#fff;color:var(--plum)}
+  .sum{margin-top:18px}
+  .sum h2{margin:0 0 6px} .sum ul{margin:8px 0 0;padding-left:20px} .sum li{margin:5px 0}
+  [hidden]{display:none!important}
+  footer{padding:0 20px 30px;font-size:.8rem;color:#7a7286}
+</style>
+</head>
+<body>
+<header><div>
+  <p class="tag">Sample practice activity · Microaggressions in the workplace</p>
+  <h1>Rise Above: Respond in the Moment</h1>
+  <p>Five colleagues, five everyday moments. Choose a colleague, read what they say, and decide how you respond. You can replay any conversation.</p>
+</div></header>
+<main>
+  <div class="status" aria-live="polite"><span id="sDone">Conversations completed: 0 of 5</span><span id="sEff">Effective responses: 0</span></div>
+  <section id="lobby"><div class="people" id="people"></div>
+    <div class="card sum" id="summary" hidden tabindex="-1"></div></section>
+  <section class="card" id="talk" hidden tabindex="-1"></section>
+</main>
+<footer>Sample practice activity in the style of the XR Women Rise Above course on Microaggressions in the Workplace. In the course, learners practice in live conversations with AI agent personas; this sample uses scripted branches. The characters are fictional.</footer>
+
+<script>
+(function(){
+  // rating: 2 = effective, 1 = avoids the issue, 0 = escalates
+  var PEOPLE=[
+    {id:'grant',name:'Grant',role:'Senior engineer',label:'The Interrupter',color:'#5a7fc0',
+     setup:'You are halfway through presenting your findings in the weekly review when Grant cuts in.',
+     line:'Sorry, let me jump in. We already know where this is going, so I’ll take it from here.',
+     opts:[
+      {t:'Grant, I’d like to finish my point. Then I’m glad to hear your take.',r:2,re:'Right. Sure, go ahead.',c:'You said what you needed and kept the floor without attacking him. The room hears your full point.'},
+      {t:'Oh, okay. I can send the rest of my findings around by email later.',r:1,re:'Great. So, as I was saying…',c:'The moment passes without friction, but your point never lands, and the room learns that interrupting works.'},
+      {t:'You always do this. Maybe try listening for once in a meeting, Grant.',r:0,re:'Whoa. There’s no need to get emotional about it.',c:'“Always” and sarcasm move the attention from his interruption to your tone.'}]},
+    {id:'sasha',name:'Sasha',role:'Product lead',label:'The Credit Taker',color:'#c0607f',
+     setup:'Ten minutes ago you proposed piloting the new workflow with one team. Nobody responded. Now Sasha speaks up.',
+     line:'What if we piloted this with one team first? I really think that’s the way to go.',
+     opts:[
+      {t:'Thanks, Sasha. That builds on the pilot I proposed. Here’s my plan for it.',r:2,re:'Oh, yes, that was yours. Go on, walk us through it.',c:'You reconnected the idea to its source and moved straight to the work, which makes it easy for others to follow you.'},
+      {t:'Great idea, Sasha. I’m happy to help out wherever you need me on it.',r:1,re:'Perfect. I’ll put a plan together and loop you in.',c:'It keeps the peace, but the idea now belongs to someone else, and so does the credit for it.'},
+      {t:'That’s literally what I just said. Does anyone here actually listen?',r:0,re:'I don’t think that’s fair. We’re all on the same side.',c:'The frustration is understandable, but accusing the whole room puts people on the defensive.'}]},
+    {id:'colin',name:'Colin',role:'Technical director',label:'The Backhanded Complimenter',color:'#4d9a8c',
+     setup:'After you explain a fix for a rendering problem, Colin turns to you in front of the team.',
+     line:'Wow, you actually understand the rendering pipeline. I didn’t expect that from someone on the design side.',
+     opts:[
+      {t:'What made that unexpected? I’ve worked on pipelines like this for years.',r:2,re:'Fair point. I shouldn’t have assumed. Good fix, by the way.',c:'A calm question hands the assumption back to him to explain, and your experience is now on the record.'},
+      {t:'Ha, thanks! I guess I just pick things up here and there over time.',r:1,re:'Well, keep it up. You’re full of surprises.',c:'Laughing it off accepts the premise that your competence is a surprise.'},
+      {t:'And you’re surprisingly rude for someone who is supposed to lead.',r:0,re:'Excuse me? I was paying you a compliment.',c:'Returning the insult lets him recast himself as the one who was wronged.'}]},
+    {id:'denise',name:'Denise',role:'Account manager',label:'The Assumer',color:'#b9853a',
+     setup:'A client meeting is about to start. You are presenting the main section. Denise looks around the table and settles on you.',
+     line:'Can you take the notes and sort out lunch? You’re so good at that kind of thing.',
+     opts:[
+      {t:'I’m presenting today, so I can’t. Let’s rotate notes. Who is up this time?',r:2,re:'Oh, of course. Good idea. I’ll take them today.',c:'You declined with a reason and offered a fair system, which fixes the pattern and not just this meeting.'},
+      {t:'Sure, no problem. I’ll present my part quickly and then take notes.',r:1,re:'You’re a lifesaver. I knew I could count on you.',c:'You will be asked again next time, and you have just shortened your own presentation to make room.'},
+      {t:'Why is it always me? Do it yourself for once. I’m not your assistant.',r:0,re:'I was only asking. There’s no need to make it a thing.',c:'The point is valid, but the delivery gives her a reason to dismiss it.'}]},
+    {id:'trent',name:'Trent',role:'Team manager',label:'The Dismisser',color:'#7a62b8',
+     setup:'In stand-up, Trent joked about your age in front of the team. You raise it with him privately afterwards.',
+     line:'Relax, it was just a joke. You’re being way too sensitive about this.',
+     opts:[
+      {t:'I know you meant it as a joke. It still undercut me, so please stop.',r:2,re:'Okay. I didn’t see it that way, but I hear you. I’ll drop it.',c:'You acknowledged his intent, described the impact, and made a clear request. That is hard to argue with.'},
+      {t:'You’re probably right. Forget I mentioned it. It’s really not a big deal.',r:1,re:'No worries. Glad we cleared that up.',c:'Withdrawing the concern confirms his view that there was nothing to raise.'},
+      {t:'Typical. People like you never take responsibility for anything.',r:0,re:'This is exactly what I mean. You’re overreacting.',c:'A personal attack gives him the evidence he wanted for “too sensitive”.'}]}
+  ];
+  var best={}; // best rating reached per persona
+  var lobby=document.getElementById('lobby'), talk=document.getElementById('talk'), people=document.getElementById('people');
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function avatar(p){var a=el('div','av',p.name.charAt(0));a.style.background=p.color;a.setAttribute('aria-hidden','true');return a;}
+
+  function renderLobby(focusId){
+    people.innerHTML='';
+    PEOPLE.forEach(function(p){
+      var b=el('button','person'); b.type='button'; b.id='p-'+p.id;
+      var has=best.hasOwnProperty(p.id);
+      if(has) b.classList.add(best[p.id]===2?'done':'partial');
+      b.appendChild(avatar(p)); b.appendChild(el('b',null,p.name)); b.appendChild(el('small',null,p.role)); b.appendChild(el('small',null,p.label));
+      b.appendChild(el('span','state',!has?'Not started':best[p.id]===2?'Effective response':'Completed · replay?'));
+      b.addEventListener('click',function(){open(p);}); people.appendChild(b);
+    });
+    var done=Object.keys(best).length, eff=Object.keys(best).filter(function(k){return best[k]===2;}).length;
+    document.getElementById('sDone').textContent='Conversations completed: '+done+' of 5';
+    document.getElementById('sEff').textContent='Effective responses: '+eff;
+    var s=document.getElementById('summary');
+    if(done===PEOPLE.length){
+      s.innerHTML=''; s.hidden=false;
+      s.appendChild(el('h2',null,eff===5?'All five handled effectively':'All five conversations completed'));
+      s.appendChild(el('p',null,'You found an effective response in '+eff+' of 5 conversations.'+(eff<5?' Replay the others to see how a different choice changes the reaction.':'')));
+      s.appendChild(el('p',null,'What the effective responses have in common:')).style.fontWeight='700';
+      var ul=el('ul');
+      ['They name the behavior or state a need, in one calm sentence.','They stay specific to this moment and avoid “always” and “never”.','They separate intent from impact, so the other person can adjust without losing face.','They point back to the work: the idea, the meeting, the next step.']
+        .forEach(function(t){ul.appendChild(el('li',null,t));});
+      s.appendChild(ul);
+    } else s.hidden=true;
+    talk.hidden=true; lobby.hidden=false;
+    if(focusId){var f=document.getElementById(focusId); if(f) f.focus();}
+  }
+
+  function open(p){
+    lobby.hidden=true; talk.hidden=false; talk.innerHTML='';
+    var who=el('div','who'); who.appendChild(avatar(p)); var d=el('div'); d.appendChild(el('h2',null,p.name+' · '+p.label)); d.appendChild(el('p',null,p.role)); who.appendChild(d); talk.appendChild(who);
+    talk.appendChild(el('p','setup',p.setup));
+    var b1=el('p','bubble'); b1.appendChild(el('b',null,p.name)); b1.appendChild(document.createTextNode('“'+p.line+'”')); talk.appendChild(b1);
+    var area=el('div'); talk.appendChild(area);
+    area.appendChild(el('p','ask','How do you respond?'));
+    var box=el('div','opts');
+    shuffle(p.opts).forEach(function(o){
+      var b=el('button','opt','“'+o.t+'”'); b.type='button';
+      b.addEventListener('click',function(){
+        if(!best.hasOwnProperty(p.id)||o.r>best[p.id]) best[p.id]=o.r;
+        area.innerHTML='';
+        var y=el('p','bubble you'); y.appendChild(el('b',null,'You')); y.appendChild(document.createTextNode('“'+o.t+'”')); area.appendChild(y);
+        var r=el('p','bubble'); r.appendChild(el('b',null,p.name)); r.appendChild(document.createTextNode('“'+o.re+'”')); area.appendChild(r);
+        var c=el('p','coach '+(o.r===2?'ok':o.r===0?'bad':'')); c.appendChild(el('b',null,o.r===2?'Effective':o.r===1?'Avoids the issue':'Escalates')); c.appendChild(document.createTextNode(o.c)); area.appendChild(c);
+        var bar=el('div','bar');
+        var back=el('button','btn','Choose another colleague'); back.type='button'; back.addEventListener('click',function(){renderLobby('p-'+p.id);});
+        var again=el('button','btn ghost',o.r===2?'Replay this conversation':'Try a different response'); again.type='button'; again.addEventListener('click',function(){open(p);});
+        if(o.r===2){bar.appendChild(back);bar.appendChild(again);} else {bar.appendChild(again);bar.appendChild(back);}
+        area.appendChild(bar); bar.firstChild.focus();
+      });
+      box.appendChild(b);
+    });
+    area.appendChild(box); talk.focus(); window.scrollTo(0,0);
+  }
+  renderLobby();
+})();
+</script>
+</body>
+</html>
