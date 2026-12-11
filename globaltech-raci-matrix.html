@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapping a Flight Department: GlobalTech RACI Matrix</title>
+<style>
+  :root{--navy:#1A4FA0;--deep:#0b0b2a;--lav:#B090F0;--pale:#F0EAF7;--ink:#26263a;--line:#c9cbe0;--ok:#2e9461;--bad:#c94a48;
+    --R:#1A4FA0;--A:#d9722e;--C:#7a55c7;--I:#5b6b7d}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#f6f5fb;color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.45}
+  header{background:var(--deep);color:#fff;padding:26px 20px 24px;border-bottom:5px solid var(--lav)}
+  header div{max-width:1040px;margin:0 auto}
+  header .tag{margin:0 0 4px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lav)}
+  header h1{margin:0;font-size:clamp(1.4rem,4vw,2.1rem);line-height:1.15}
+  header p{margin:6px 0 0;color:var(--pale)}
+  main{max-width:1040px;margin:0 auto;padding:22px 20px 40px}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+  .facts li{background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-size:.9rem}
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-bottom:16px}
+  .legend div{background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem}
+  .legend b{display:inline-flex;width:28px;height:28px;border-radius:6px;color:#fff;align-items:center;justify-content:center;margin-right:8px}
+  .how{margin:0 0 12px;font-size:.98rem}
+  .palette{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .palette span{font-weight:700;font-size:.9rem;margin-right:4px}
+  button{font:inherit;cursor:pointer}
+  .pick{width:44px;height:40px;border-radius:8px;border:3px solid var(--line);background:#fff;font-weight:700;font-size:1.05rem;color:var(--ink)}
+  .pick[aria-pressed="true"]{border-color:var(--deep);box-shadow:0 0 0 3px var(--lav)}
+  .wrap{overflow-x:auto;background:#fff;border:2px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:720px}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center}
+  thead th{background:var(--navy);color:#fff;font-size:.9rem;padding:10px 8px}
+  tbody th{position:sticky;left:0;background:#fff;text-align:left;font-weight:700;font-size:.92rem;min-width:170px;border-right:1px solid var(--line);z-index:1}
+  thead th:first-child{position:sticky;left:0;z-index:2;text-align:left}
+  .cell{width:46px;height:38px;border-radius:8px;border:2px solid var(--line);background:#fafafe;font-weight:700;font-size:1.05rem;color:#fff}
+  .cell:hover{border-color:var(--navy)}
+  .cell:focus-visible,.pick:focus-visible,.btn:focus-visible,textarea:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+  .cell[data-v="R"],.legend .R,.pick.R[aria-pressed="true"]{background:var(--R);border-color:var(--R);color:#fff}
+  .cell[data-v="A"],.legend .A,.pick.A[aria-pressed="true"]{background:var(--A);border-color:var(--A);color:#fff}
+  .cell[data-v="C"],.legend .C,.pick.C[aria-pressed="true"]{background:var(--C);border-color:var(--C);color:#fff}
+  .cell[data-v="I"],.legend .I,.pick.I[aria-pressed="true"]{background:var(--I);border-color:var(--I);color:#fff}
+  tfoot td,tfoot th{background:#f3f1fa;font-size:.82rem;border-bottom:0;vertical-align:top;padding:8px}
+  tfoot th{text-align:left;position:sticky;left:0;z-index:1}
+  .st{display:block;font-weight:700}
+  .st.ok{color:var(--ok)} .st.bad{color:var(--bad)} .st.wait{color:#777}
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+  .btn{border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;border-radius:8px;padding:10px 24px;font-size:1rem}
+  .btn.ghost{background:#fff;color:var(--navy)}
+  .panel{margin-top:18px;background:#fff;border:2px solid var(--line);border-left:6px solid var(--lav);border-radius:10px;padding:16px 18px}
+  .panel h2{margin:0 0 8px;font-size:1.15rem}
+  .panel ul{margin:0;padding-left:20px} .panel li{margin:4px 0}
+  .panel.good{border-left-color:var(--ok)} .panel.fix{border-left-color:var(--bad)}
+  textarea{width:100%;min-height:110px;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;margin-top:6px}
+  [hidden]{display:none!important}
+  footer{max-width:1040px;margin:0 auto;padding:0 20px 30px;font-size:.8rem;color:#777}
+</style>
+</head>
+<body>
+<header><div>
+  <p class="tag">HR1 · Determine Staffing Needs · Module 1 case study</p>
+  <h1>Mapping a Flight Department</h1>
+  <p>Complete the RACI matrix for GlobalTech Corporation’s flight department.</p>
+</div></header>
+<main>
+  <ul class="facts">
+    <li>GlobalTech Corporation</li><li>2 midsize jets</li><li>Part 91</li><li>About 600 hours per aircraft per year</li><li>Executive travel, North America</li>
+  </ul>
+  <div class="legend">
+    <div><b class="R">R</b><strong>Responsible.</strong> Does the work to complete the activity. More than one role may be Responsible.</div>
+    <div><b class="A">A</b><strong>Accountable.</strong> Ultimately answerable for the activity; approves the work. Only one per activity.</div>
+    <div><b class="C">C</b><strong>Consulted.</strong> Provides input before decisions or actions; two-way communication.</div>
+    <div><b class="I">I</b><strong>Informed.</strong> Kept up to date on progress or decisions; one-way communication.</div>
+  </div>
+  <p class="how">For each role, assign R, A, C or I under each key activity. Choose a letter, then select cells to apply it. You can also focus a cell and type R, A, C or I, or press Delete to clear it. A role may be left blank for an activity it is not involved in.</p>
+
+  <div class="palette" role="group" aria-label="Letter to apply">
+    <span>Apply:</span>
+    <button class="pick R" data-v="R" aria-pressed="true">R</button>
+    <button class="pick A" data-v="A" aria-pressed="false">A</button>
+    <button class="pick C" data-v="C" aria-pressed="false">C</button>
+    <button class="pick I" data-v="I" aria-pressed="false">I</button>
+    <button class="pick" data-v="" aria-pressed="false" aria-label="Clear cell">–</button>
+  </div>
+
+  <div class="wrap"><table id="grid" aria-label="RACI matrix for the GlobalTech flight department">
+    <thead><tr id="head"><th scope="col">Role</th></tr></thead>
+    <tbody id="body"></tbody>
+    <tfoot><tr id="foot"><th scope="row">Column check</th></tr></tfoot>
+  </table></div>
+
+  <div class="bar">
+    <button class="btn" id="check">Check my matrix</button>
+    <button class="btn ghost" id="clear">Clear all</button>
+  </div>
+
+  <section class="panel" id="result" hidden aria-live="polite" tabindex="-1"></section>
+
+  <section class="panel" id="reflect" hidden>
+    <h2>Reflection</h2>
+    <label for="note">Describe at least one risk you see related to unclear roles or responsibilities in this department, for example a gap or an overlap your matrix revealed.</label>
+    <textarea id="note"></textarea>
+    <div class="bar"><button class="btn" id="copy">Copy my matrix and reflection</button><span id="copied" role="status"></span></div>
+  </section>
+</main>
+<footer>Sample activity adapted from the Module 1 case study worksheet. The check applies the RACI rules; it does not compare your matrix with the course answer key. Copyright 2026 ServiceAlliances International Inc.</footer>
+
+<script>
+(function(){
+  var ROLES=['Director of Aviation','Chief Pilot','Line Pilot 1','Line Pilot 2','Line Pilot 3','Maintenance Manager','Maintenance Tech 1','Maintenance Tech 2','Scheduler','Administrative Assistant','Safety Officer (part-time)'];
+  var ACTS=['Flight Operations','Maintenance','Scheduling','Safety','Administration'];
+  var LETTERS=['R','A','C','I'];
+  var current='R', cells=[], foot=[];
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+
+  ACTS.forEach(function(a){var th=el('th',null,a);th.scope='col';document.getElementById('head').appendChild(th);
+    var td=el('td');document.getElementById('foot').appendChild(td);foot.push(td);});
+  ROLES.forEach(function(r,ri){
+    var tr=el('tr'), th=el('th',null,r); th.scope='row'; tr.appendChild(th); cells.push([]);
+    ACTS.forEach(function(a,ci){
+      var td=el('td'), b=el('button','cell'); b.type='button'; b.dataset.v='';
+      b.addEventListener('click',function(){ set(b, b.dataset.v===current?'':current, r, a); });
+      b.addEventListener('keydown',function(e){
+        var k=e.key.toUpperCase();
+        if(LETTERS.indexOf(k)>-1){ set(b,k,r,a); e.preventDefault(); }
+        else if(e.key==='Delete'||e.key==='Backspace'){ set(b,'',r,a); e.preventDefault(); }
+        else if(e.key.indexOf('Arrow')===0){
+          var nr=ri+(e.key==='ArrowDown')-(e.key==='ArrowUp'), nc=ci+(e.key==='ArrowRight')-(e.key==='ArrowLeft');
+          if(cells[nr]&&cells[nr][nc]){ cells[nr][nc].focus(); e.preventDefault(); }
+        }
+      });
+      td.appendChild(b); tr.appendChild(td); cells[ri].push(b); label(b,r,a);
+    });
+    document.getElementById('body').appendChild(tr);
+  });
+  function label(b,r,a){ b.setAttribute('aria-label', r+', '+a+': '+(b.dataset.v||'blank')); }
+  function set(b,v,r,a){ b.dataset.v=v; b.textContent=v; label(b,r,a); tally(); document.getElementById('result').hidden=true; }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.pick'),function(p){
+    p.addEventListener('click',function(){ current=p.dataset.v;
+      Array.prototype.forEach.call(document.querySelectorAll('.pick'),function(o){o.setAttribute('aria-pressed',String(o===p));}); });
+  });
+
+  // Rule check per activity column: exactly one A, and at least one R.
+  function column(ci){
+    var n={R:0,A:0,C:0,I:0};
+    cells.forEach(function(row){ var v=row[ci].dataset.v; if(v) n[v]++; });
+    var issues=[];
+    if(n.A===0) issues.push('no one is Accountable'); else if(n.A>1) issues.push(n.A+' roles are Accountable; only one may be');
+    if(n.R===0) issues.push('no one is Responsible for doing the work');
+    return {n:n,issues:issues,empty:n.R+n.A+n.C+n.I===0};
+  }
+  function tally(){
+    ACTS.forEach(function(a,ci){
+      var c=column(ci), td=foot[ci]; td.innerHTML='';
+      td.appendChild(el('span',null,'R '+c.n.R+' · A '+c.n.A+' · C '+c.n.C+' · I '+c.n.I));
+      td.appendChild(el('span','st '+(c.empty?'wait':c.issues.length?'bad':'ok'), c.empty?'Not started':c.issues.length?'Needs attention':'Rules met'));
+    });
+  }
+  document.getElementById('check').addEventListener('click',function(){
+    var out=document.getElementById('result'), problems=[], notes=[]; out.innerHTML='';
+    ACTS.forEach(function(a,ci){ column(ci).issues.forEach(function(i){ problems.push(a+': '+i+'.'); }); });
+    ROLES.forEach(function(r,ri){
+      if(cells[ri].every(function(b){return !b.dataset.v;})) notes.push(r+' has no letter in any activity. Is this role really uninvolved, or is that a gap?');
+      var as=cells[ri].filter(function(b){return b.dataset.v==='A';}).length;
+      if(as>=4) notes.push(r+' is Accountable for '+as+' of 5 activities. Consider whether that is realistic for one person.');
+    });
+    if(problems.length){
+      out.className='panel fix'; out.appendChild(el('h2',null,'Not complete yet'));
+      var ul=el('ul'); problems.forEach(function(p){ul.appendChild(el('li',null,p));}); out.appendChild(ul);
+      document.getElementById('reflect').hidden=true;
+    }else{
+      out.className='panel good'; out.appendChild(el('h2',null,'Your matrix follows the RACI rules'));
+      out.appendChild(el('p',null,'Every activity has exactly one Accountable role and at least one Responsible role.'));
+      if(notes.length){ out.appendChild(el('p',null,'Points to consider before you reflect:')).style.fontWeight='700';
+        var ul2=el('ul'); notes.forEach(function(p){ul2.appendChild(el('li',null,p));}); out.appendChild(ul2); }
+      document.getElementById('reflect').hidden=false;
+    }
+    out.hidden=false; out.focus();
+  });
+  document.getElementById('clear').addEventListener('click',function(){
+    cells.forEach(function(row,ri){row.forEach(function(b,ci){b.dataset.v='';b.textContent='';label(b,ROLES[ri],ACTS[ci]);});});
+    tally(); document.getElementById('result').hidden=true; document.getElementById('reflect').hidden=true;
+  });
+  document.getElementById('copy').addEventListener('click',function(){
+    var lines=['RACI Matrix: GlobalTech Corporation Flight Department','Role\t'+ACTS.join('\t')];
+    ROLES.forEach(function(r,ri){ lines.push(r+'\t'+cells[ri].map(function(b){return b.dataset.v||'-';}).join('\t')); });
+    lines.push('','Reflection: '+document.getElementById('note').value);
+    var text=lines.join('\n'), done=function(ok){document.getElementById('copied').textContent=ok?'Copied.':'Copy was blocked by the browser. Select the table and copy it manually.';};
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);}); else done(false);
+  });
+  tally();
+})();
+</script>
+</body>
+</html>
