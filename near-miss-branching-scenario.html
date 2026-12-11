@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Near Miss: A Branching Scenario</title>
+<style>
+  :root{--teal:#4acad9;--teal-d:#2a8f9c;--orange:#f2916b;--red:#d9605e;--ok:#3fa66b;--ink:#4a4a4a;--line:#7f7f7f;--soft:#f4f6f7}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:var(--ink);font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.45}
+  main{max-width:860px;margin:0 auto;padding:26px 20px 40px}
+  .tag{margin:0;text-align:center;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#8a8a8a}
+  h1{margin:4px 0 18px;text-align:center;color:var(--teal);font-weight:900;font-size:clamp(1.5rem,4.4vw,2.3rem);line-height:1.15}
+  .hud{display:grid;grid-template-columns:1fr auto;gap:14px 22px;align-items:center;border:3px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:18px}
+  .hud label{display:block;font-size:.8rem;font-weight:700;color:#777;margin-bottom:4px}
+  .meter{height:16px;border-radius:8px;background:#e3e6e8;overflow:hidden}
+  .meter i{display:block;height:100%;width:50%;background:var(--orange);border-radius:8px;transition:width .5s,background-color .5s}
+  .pill{display:inline-block;border-radius:999px;padding:5px 14px;font-weight:700;font-size:.9rem;color:#fff;background:var(--red)}
+  .pill.reported{background:var(--orange)} .pill.fixed{background:var(--ok)}
+  .steps{display:flex;gap:6px;justify-content:center;margin:0 0 14px;padding:0;list-style:none}
+  .steps li{width:34px;height:6px;border-radius:3px;background:#dcdfe1}
+  .steps li.done{background:var(--teal)}
+  .card{border:3px solid var(--line);border-radius:14px;padding:22px 24px}
+  .card:focus{outline:none}
+  .card h2{margin:0 0 8px;font-size:1.25rem;color:#333}
+  .card p{margin:0 0 12px;font-size:1.05rem}
+  .quote{border-left:5px solid var(--teal);background:var(--soft);padding:10px 14px;border-radius:4px;font-style:italic}
+  .choices{display:grid;gap:10px;margin-top:16px}
+  button{font:inherit;cursor:pointer}
+  .choice{text-align:left;border:3px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;font-size:1rem;color:var(--ink)}
+  .choice:hover{border-color:var(--teal);background:#eefafc}
+  .choice:focus-visible,.btn:focus-visible{outline:3px solid #222;outline-offset:2px}
+  .result{border-radius:10px;padding:12px 14px;margin:14px 0 0;font-size:1rem}
+  .result.up{background:#eaf6ef;border-left:6px solid var(--ok)}
+  .result.down{background:#fbecec;border-left:6px solid var(--red)}
+  .result.flat{background:#fdf1ea;border-left:6px solid var(--orange)}
+  .btn{margin-top:16px;border:2px solid var(--teal);background:var(--teal);color:#fff;font-weight:700;border-radius:6px;padding:9px 28px;font-size:1rem}
+  .review{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .review li{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:.95rem}
+  .review b{display:block}
+  .foot{margin-top:22px;text-align:center;font-size:.8rem;color:#999}
+</style>
+</head>
+<body>
+<main>
+  <p class="tag">Sample branching scenario</p>
+  <h1>The Near Miss</h1>
+
+  <div class="hud" aria-live="polite">
+    <div><label id="tl">Team trust: <span id="tv">50</span> / 100</label>
+      <div class="meter" role="img" aria-labelledby="tl"><i id="tm"></i></div></div>
+    <div><label>Hazard status</label><span class="pill" id="hz">Open</span></div>
+  </div>
+  <ol class="steps" id="steps" aria-hidden="true"><li></li><li></li><li></li></ol>
+  <section class="card" id="card" tabindex="-1"></section>
+  <p class="foot">Original sample activity. Your choices change two variables, team trust and hazard status, which decide what happens next and how the story ends.</p>
+</main>
+
+<script>
+(function(){
+  // Variables, in the Storyline sense: every choice adjusts them and later screens branch on them.
+  var v, card=document.getElementById('card');
+  var HZ={open:'Open',reported:'Reported',fixed:'Fixed'};
+
+  var D1={title:'Decision 1 of 3',
+    text:['You supervise the evening shift in a maintenance hangar. Dana, one of your technicians, stops you at the end of the shift.'],
+    quote:'“A fuel cart started rolling toward the aircraft on stand 2. The wheel chocks weren’t set. I caught it in time, so nothing was hit.”',
+    ask:'How do you respond?',
+    choices:[
+      {t:'“Thanks for telling me. Walk me through what happened.”',trust:20,fb:'Dana relaxes and describes the whole sequence. You now know the chocks are stored on the far side of the hangar.'},
+      {t:'“Who left the chocks off that cart?”',trust:-15,fb:'Dana shrugs and goes quiet. The conversation has turned into a search for someone to blame.'},
+      {t:'“Nothing was damaged, so just be careful next time.”',trust:-10,fb:'Dana nods, but looks unsure why they bothered to speak up.'}
+    ]};
+  var D2={title:'Decision 2 of 3',
+    text:['A near miss like this should go into the safety reporting system. When you mention it, Dana hesitates.'],
+    quote:'“I’m not sure I want my name on a report.”',
+    ask:'What do you do?',
+    choices:[
+      {t:'Explain that the report is about conditions, not people, and offer to file it together.',trust:20,hz:'reported',fb:'You file it together in ten minutes. The report describes the cart, the slope and where the chocks are kept.'},
+      {t:'“Policy says you have to. Fill it out before you leave.”',trust:-10,hz:'reported',fb:'The report gets filed, in two short sentences. Dana leaves without saying goodnight.'},
+      {t:'“All right. We’ll skip it this time.”',trust:-5,hz:'open',fb:'Dana is relieved for now. Nobody else knows the cart can roll, and nothing has changed on the floor.'}
+    ]};
+  // Decision 3 depends on the hazard variable set in Decision 2.
+  var D3reported={title:'Decision 3 of 3',
+    text:['The report is in. At the next shift briefing you have five minutes with the whole team.'],
+    ask:'How do you use them?',
+    choices:[
+      {t:'Share what happened without naming anyone, and add a chock check to the cart-move checklist.',trust:20,hz:'fixed',fb:'Two technicians mention other carts with the same problem. The checklist changes that day.'},
+      {t:'Use Dana as the example so everyone understands how serious it was.',trust:-25,hz:'reported',fb:'The room goes silent. The lesson the team takes away is what happens to people who report.'},
+      {t:'Say nothing. The report is filed, and that is what the system is for.',trust:0,hz:'reported',fb:'The report sits in a queue. The crew moving carts tomorrow has not heard about it.'}
+    ]};
+  var D3open={title:'Decision 3 of 3',
+    text:['Two days later, a fuel cart rolls on stand 2 again. This time it dents an access panel. Nobody is hurt, and the aircraft is grounded for inspection.'],
+    ask:'What do you do now?',
+    choices:[
+      {t:'Report both events, tell the team you should have acted the first time, and add a chock check to the checklist.',trust:15,hz:'fixed',fb:'It is an uncomfortable briefing. People notice that you owned it, and the checklist changes that day.'},
+      {t:'Gather the team and ask who moved the cart.',trust:-20,hz:'reported',fb:'The damage is reported, the cause is not. Dana says nothing about the first time.'},
+      {t:'Arrange the repair quietly and keep it off the record.',trust:-20,hz:'open',fb:'The panel is fixed. The cart, the slope and the chocks are exactly as they were.'}
+    ]};
+
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  function hud(){
+    document.getElementById('tv').textContent=v.trust;
+    var m=document.getElementById('tm'); m.style.width=v.trust+'%';
+    m.style.background=v.trust>=70?'var(--ok)':v.trust>=40?'var(--orange)':'var(--red)';
+    var h=document.getElementById('hz'); h.textContent=HZ[v.hazard]; h.className='pill '+(v.hazard==='open'?'':v.hazard);
+    var li=document.getElementById('steps').children;
+    for(var i=0;i<li.length;i++) li[i].classList.toggle('done', i<v.step);
+  }
+  function show(d){
+    card.innerHTML='';
+    card.appendChild(el('h2',null,d.title));
+    d.text.forEach(function(t){card.appendChild(el('p',null,t));});
+    if(d.quote) card.appendChild(el('p','quote',d.quote));
+    card.appendChild(el('p',null,d.ask)).style.fontWeight='700';
+    var box=el('div','choices');
+    d.choices.forEach(function(c){
+      var b=el('button','choice',c.t); b.type='button';
+      b.addEventListener('click',function(){choose(d,c,box);});
+      box.appendChild(b);
+    });
+    card.appendChild(box); hud(); card.focus();
+  }
+  function choose(d,c,box){
+    var before=v.trust;
+    v.trust=Math.max(0,Math.min(100,v.trust+c.trust));
+    if(c.hz) v.hazard=c.hz;
+    v.step++; v.log.push({q:d.ask,a:c.t,fb:c.fb,delta:v.trust-before});
+    box.innerHTML='';
+    box.appendChild(el('p','quote','You chose: '+c.t));
+    var delta=v.trust-before;
+    var r=el('p','result '+(delta>0?'up':delta<0?'down':'flat'),c.fb+' ('+(delta>0?'Trust +'+delta:delta<0?'Trust '+delta:'Trust unchanged')+')');
+    card.appendChild(r);
+    var n=el('button','btn',v.step<3?'Continue':'See the outcome'); n.type='button';
+    n.addEventListener('click',next); card.appendChild(n); hud(); n.focus();
+  }
+  function next(){
+    if(v.step===1) show(D2);
+    else if(v.step===2) show(v.hazard==='open'?D3open:D3reported);
+    else ending();
+  }
+  function ending(){
+    var e;
+    if(v.trust>=70 && v.hazard==='fixed') e=['A reporting culture','People saw a near miss lead to a fix instead of a reprimand. Expect to hear about the next one early, while it is still cheap to solve.'];
+    else if(v.hazard==='open') e=['Silence on the floor','The hazard is still out there and the team has learned that speaking up changes nothing. The next event may not be a near miss.'];
+    else if(v.trust>=40) e=['Compliance, not commitment','The paperwork exists, and the team will report when they are told to. They are unlikely to volunteer what you did not ask about.'];
+    else e=['Reported once, never again','This event is on record, but the way it was handled cost you the team’s trust. Future near misses will probably stay unspoken.'];
+    card.innerHTML='';
+    card.appendChild(el('h2',null,'Outcome: '+e[0]));
+    card.appendChild(el('p',null,e[1]));
+    card.appendChild(el('p',null,'Final team trust: '+v.trust+' / 100. Hazard status: '+HZ[v.hazard]+'.')).style.fontWeight='700';
+    var ul=el('ul','review');
+    v.log.forEach(function(l){var li=el('li');li.appendChild(el('b',null,l.a));li.appendChild(document.createTextNode(l.fb));ul.appendChild(li);});
+    card.appendChild(ul);
+    var b=el('button','btn','Try a different path'); b.type='button'; b.addEventListener('click',start); card.appendChild(b);
+    hud(); card.focus();
+  }
+  function start(){ v={trust:50,hazard:'open',step:0,log:[]}; show(D1); }
+  start();
+})();
+</script>
+</body>
+</html>

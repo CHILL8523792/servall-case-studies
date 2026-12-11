@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Using a Fire Extinguisher: P.A.S.S.</title>
+<style>
+  :root{--teal:#4acad9;--orange:#f2916b;--red:#d9605e;--ok:#3fa66b;--ink:#4a4a4a;--line:#7f7f7f;--soft:#f4f6f7}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:var(--ink);font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.45}
+  main{max-width:900px;margin:0 auto;padding:26px 20px 40px}
+  .tag{margin:0;text-align:center;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#8a8a8a}
+  h1{margin:4px 0 6px;text-align:center;color:var(--teal);font-weight:900;font-size:clamp(1.5rem,4.4vw,2.3rem);line-height:1.15}
+  .sub{margin:0 0 18px;text-align:center;color:#808080;font-style:italic}
+  button{font:inherit;cursor:pointer}
+  .explore{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:22px;align-items:start}
+  @media (max-width:640px){.explore{grid-template-columns:1fr}}
+  .stage{position:relative;border:3px solid var(--line);border-radius:14px;padding:10px;background:var(--soft)}
+  .stage svg{display:block;width:100%;height:auto}
+  .spot{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;border:0;color:#fff;font-weight:900;font-size:1.25rem;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .spot.visited{background:var(--ok)!important}
+  .spot.current{outline:4px solid #222;outline-offset:2px}
+  .spot:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:3px solid #222;outline-offset:2px}
+  .panel{border:3px solid var(--line);border-radius:14px;padding:18px 20px;min-height:210px}
+  .panel:focus,.quiz:focus{outline:none}
+  .panel h2{margin:0 0 6px;font-size:1.35rem;color:#333}
+  .panel .big{font-size:2.6rem;font-weight:900;line-height:1;margin-right:8px}
+  .panel p{margin:0 0 10px;font-size:1.05rem}
+  .progress{margin:14px 0 0;font-weight:700;color:#777}
+  .btn{border:2px solid var(--teal);background:var(--teal);color:#fff;font-weight:700;border-radius:6px;padding:9px 28px;font-size:1rem}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .bar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .note{margin:16px auto 0;max-width:640px;border-left:6px solid var(--orange);background:#fdf1ea;border-radius:6px;padding:10px 14px;font-size:.95rem}
+  .quiz{max-width:680px;margin:0 auto;border:3px solid var(--line);border-radius:14px;padding:22px 24px}
+  .quiz h2{margin:0 0 4px;font-size:.95rem;color:#888;text-transform:uppercase;letter-spacing:.08em}
+  .quiz .q{margin:0 0 14px;font-size:1.2rem;font-weight:700;color:#333}
+  .opts{display:grid;gap:10px}
+  .opt{text-align:left;border:3px solid var(--line);background:#fff;border-radius:10px;padding:11px 14px;font-size:1rem;color:var(--ink)}
+  .opt:hover:not(:disabled){border-color:var(--teal);background:#eefafc}
+  .opt:disabled{cursor:default}
+  .opt.right{border-color:var(--ok);background:#eaf6ef}
+  .opt.wrong{border-color:var(--red);background:#fbecec}
+  .fb{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--soft)}
+  .score{font-size:3rem;font-weight:900;margin:6px 0;text-align:center}
+  .score.pass{color:var(--ok)} .score.fail{color:var(--red)}
+  .center{text-align:center}
+  [hidden]{display:none!important}
+  .foot{margin-top:22px;text-align:center;font-size:.8rem;color:#999}
+</style>
+</head>
+<body>
+<main>
+  <p class="tag">Sample click-to-reveal interaction with knowledge check</p>
+  <h1>Using a Fire Extinguisher: P.A.S.S.</h1>
+
+  <section id="explore">
+    <p class="sub">Select each numbered marker to learn the four steps. The knowledge check unlocks once you have viewed all four.</p>
+    <div class="explore">
+      <div class="stage" id="stage">
+        <!-- Original illustration drawn for this sample -->
+        <svg viewBox="0 0 300 420" role="img" aria-label="Diagram of a portable fire extinguisher with a pin, hose, lever and discharge spray">
+          <rect x="95" y="130" width="120" height="250" rx="26" fill="#d9605e"/>
+          <rect x="95" y="205" width="120" height="70" fill="#fff"/>
+          <rect x="112" y="222" width="86" height="8" rx="4" fill="#c9cdd0"/><rect x="112" y="238" width="62" height="8" rx="4" fill="#c9cdd0"/><rect x="112" y="254" width="74" height="8" rx="4" fill="#c9cdd0"/>
+          <rect x="135" y="100" width="40" height="36" rx="6" fill="#6b6f73"/>
+          <rect x="118" y="78" width="96" height="16" rx="8" fill="#3d4043"/>
+          <rect x="128" y="96" width="80" height="12" rx="6" fill="#55595d"/>
+          <circle cx="182" cy="118" r="11" fill="#fff" stroke="#3d4043" stroke-width="3"/><line x1="182" y1="118" x2="188" y2="112" stroke="#d9605e" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="110" cy="86" r="13" fill="none" stroke="#f2b632" stroke-width="5"/><line x1="121" y1="86" x2="150" y2="86" stroke="#f2b632" stroke-width="5" stroke-linecap="round"/>
+          <path d="M135 118 C70 118 60 170 62 240 C63 280 50 300 40 318" fill="none" stroke="#3d4043" stroke-width="12" stroke-linecap="round"/>
+          <path d="M44 310 L20 350 L50 356 Z" fill="#3d4043"/>
+          <path d="M30 360 L8 400 M38 362 L34 406 M46 362 L64 402" stroke="#4acad9" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+          <path d="M92 398 H22 M22 398 l10 -8 M22 398 l10 8 M92 398 l-10 -8 M92 398 l-10 8" stroke="#7f7f7f" stroke-width="3" fill="none" stroke-linecap="round" transform="translate(140 0)"/>
+          <rect x="100" y="378" width="110" height="12" rx="6" fill="#b84e4c"/>
+        </svg>
+      </div>
+      <div>
+        <div class="panel" id="panel" aria-live="polite" tabindex="-1">
+          <h2>Before you start</h2>
+          <p>Only fight a fire that is small and contained, and only after the alarm has been raised.</p>
+          <p>Keep a clear exit behind you. If the fire grows or the room fills with smoke, leave.</p>
+        </div>
+        <p class="progress" id="progress">Steps viewed: 0 of 4</p>
+      </div>
+    </div>
+    <div class="bar"><button class="btn" id="toQuiz" disabled>Start knowledge check</button></div>
+    <p class="note">Fuel and other flammable liquids are Class B fires. Check the label: the extinguisher must be rated for the class of fire in front of you.</p>
+  </section>
+
+  <section id="quizWrap" hidden>
+    <p class="sub">Five questions. You need 80% to pass.</p>
+    <div class="quiz" id="quiz" tabindex="-1"></div>
+  </section>
+
+  <p class="foot">Original sample activity for demonstration. It is not a substitute for hands-on fire safety training.</p>
+</main>
+
+<script>
+(function(){
+  var STEPS=[
+    {k:'P',name:'Pull',x:37,y:20.5,color:'var(--orange)',text:['Pull the pin at the top of the extinguisher.','The pin locks the lever. Pulling it breaks the tamper seal and lets you discharge.']},
+    {k:'A',name:'Aim',x:13,y:76,color:'var(--red)',text:['Aim the nozzle low, at the base of the fire.','Spraying the flames does little. The agent has to reach the fuel that is burning.']},
+    {k:'S',name:'Squeeze',x:71,y:20.5,color:'var(--teal)',text:['Squeeze the lever slowly and evenly.','Releasing the lever stops the discharge, so you can pause and reposition.']},
+    {k:'S',name:'Sweep',x:66,y:94.5,color:'var(--orange)',text:['Sweep the nozzle from side to side across the base of the fire.','Keep going until the fire is out, then watch the area in case it reignites.']}
+  ];
+  var QUIZ=[
+    {q:'What is the first step in P.A.S.S.?',a:'Pull the pin',w:['Press the lever','Point the hose','Push the gauge'],fb:'P stands for Pull: the pin has to come out before the lever will work.'},
+    {q:'Where should you aim the nozzle?',a:'At the base of the fire',w:['At the top of the flames','At the middle of the smoke','At the area above the fire'],fb:'Aim at the base, where the fuel is burning.'},
+    {q:'How should you move the nozzle while discharging?',a:'Sweep it from side to side',w:['Hold it steady in one spot','Move it up and down fast','Circle it around the edge'],fb:'The final S is Sweep: side to side across the base of the fire.'},
+    {q:'Which class of fire involves flammable liquids such as fuel?',a:'Class B',w:['Class A','Class C','Class D'],fb:'Class B covers flammable liquids. The extinguisher must be rated for it.'},
+    {q:'Before you fight a fire, you should make sure that…',a:'you have a clear exit behind you',w:['the alarm has been switched off','you are standing close to flames','the fire is between you and exit'],fb:'Always keep your escape route behind you, and leave if the fire grows.'}
+  ];
+  var PASS=80;
+
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+  // --- Click-to-reveal with visited states; the quiz button is gated on all four being viewed.
+  var stage=document.getElementById('stage'), panel=document.getElementById('panel'), visited={}, spots=[];
+  STEPS.forEach(function(s,i){
+    var b=el('button','spot',String(i+1)); b.type='button'; b.style.left=s.x+'%'; b.style.top=s.y+'%'; b.style.background=s.color;
+    b.setAttribute('aria-label','Step '+(i+1)+': '+s.name);
+    b.addEventListener('click',function(){
+      visited[i]=true; spots.forEach(function(x){x.classList.remove('current');}); b.classList.add('visited','current');
+      b.setAttribute('aria-label','Step '+(i+1)+': '+s.name+' (viewed)');
+      panel.innerHTML=''; var h=el('h2'); var big=el('span','big',s.k); big.style.color=s.color; h.appendChild(big); h.appendChild(document.createTextNode(s.name));
+      panel.appendChild(h); s.text.forEach(function(t){panel.appendChild(el('p',null,t));});
+      var n=Object.keys(visited).length;
+      document.getElementById('progress').textContent='Steps viewed: '+n+' of 4';
+      document.getElementById('toQuiz').disabled=n<STEPS.length;
+    });
+    stage.appendChild(b); spots.push(b);
+  });
+
+  // --- Quiz: shuffled options, immediate feedback, score with pass mark.
+  var quiz=document.getElementById('quiz'), order, idx, score;
+  document.getElementById('toQuiz').addEventListener('click',startQuiz);
+  function startQuiz(){
+    document.getElementById('explore').hidden=true; document.getElementById('quizWrap').hidden=false;
+    order=shuffle(QUIZ); idx=0; score=0; ask();
+  }
+  function ask(){
+    var item=order[idx]; quiz.innerHTML='';
+    quiz.appendChild(el('h2',null,'Question '+(idx+1)+' of '+order.length));
+    quiz.appendChild(el('p','q',item.q));
+    var box=el('div','opts');
+    shuffle([item.a].concat(item.w)).forEach(function(text){
+      var b=el('button','opt',text); b.type='button';
+      b.addEventListener('click',function(){
+        var good=text===item.a; if(good) score++;
+        Array.prototype.forEach.call(box.children,function(o){o.disabled=true; if(o.textContent===item.a) o.classList.add('right');});
+        if(!good) b.classList.add('wrong');
+        var fb=el('p','fb'); fb.appendChild(el('b',null,good?'Correct. ':'Not quite. ')); fb.appendChild(document.createTextNode(item.fb)); quiz.appendChild(fb);
+        var n=el('button','btn',idx<order.length-1?'Next question':'See results'); n.type='button'; n.style.marginTop='14px';
+        n.addEventListener('click',function(){ idx++; if(idx<order.length) ask(); else results(); });
+        quiz.appendChild(n); n.focus();
+      });
+      box.appendChild(b);
+    });
+    quiz.appendChild(box); quiz.focus();
+  }
+  function results(){
+    var pct=Math.round(score/order.length*100), pass=pct>=PASS; quiz.innerHTML='';
+    quiz.appendChild(el('h2','center',pass?'Passed':'Not yet passed'));
+    quiz.appendChild(el('p','score '+(pass?'pass':'fail'),pct+'%'));
+    quiz.appendChild(el('p','center','You answered '+score+' of '+order.length+' correctly. The pass mark is '+PASS+'%.'));
+    var bar=el('div','bar');
+    var again=el('button','btn',pass?'Retake the check':'Try again'); again.type='button'; again.addEventListener('click',startQuiz); bar.appendChild(again);
+    var back=el('button','btn','Review the steps'); back.type='button'; back.style.background='#fff'; back.style.color='#2a8f9c';
+    back.addEventListener('click',function(){document.getElementById('quizWrap').hidden=true;document.getElementById('explore').hidden=false;panel.focus();});
+    bar.appendChild(back); quiz.appendChild(bar); quiz.focus();
+  }
+})();
+</script>
+</body>
+</html>

@@ -9,3 +9,5 @@ Published with GitHub Pages from the root of this repository:
 - `/silence-isnt-golden/` – Case Study 1: Silence Isn't Golden
 - `/match-sops-fuel-leak.html` – Match SOP Steps to Fuel Leak Scenario: standalone single-file drag-and-drop
 - `/match-sops-fuel-leak-storyline/story.html` – the same activity as originally published from Articulate Storyline
+- `/near-miss-branching-scenario.html` – The Near Miss: sample branching scenario driven by two variables (team trust, hazard status)
+- `/fire-extinguisher-pass.html` – Using a Fire Extinguisher: P.A.S.S.: sample click-to-reveal interaction with a gated, scored knowledge check
