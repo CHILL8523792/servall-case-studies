@@ -7,3 +7,5 @@ Published with GitHub Pages from the root of this repository:
 - `/` – index page listing the scenarios
 - `/internal-training-gaps/` – Case Study 2: Internal Training Gaps at a VIP Charter Operator
 - `/silence-isnt-golden/` – Case Study 1: Silence Isn't Golden
+- `/match-sops-fuel-leak.html` – Match SOP Steps to Fuel Leak Scenario: standalone single-file drag-and-drop
+- `/match-sops-fuel-leak-storyline/story.html` – the same activity as originally published from Articulate Storyline

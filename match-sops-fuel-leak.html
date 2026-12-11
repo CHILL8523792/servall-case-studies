@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match SOP Steps to Fuel Leak Scenario</title>
+<style>
+  :root{
+    --teal:#4acad9; --orange:#f2916b; --red:#d9605e;
+    --ink:#595959; --line:#7f7f7f; --ok:#3fa66b; --bad:#d9605e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:var(--ink);
+    font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+  main{max-width:1024px;margin:0 auto;padding:28px 20px 32px}
+  h1{margin:0 0 10px;text-align:center;color:var(--teal);font-weight:900;
+    font-size:clamp(1.35rem,4.2vw,2.35rem);line-height:1.2;text-wrap:balance}
+  .sub{margin:0 0 4px;text-align:center;font-style:italic;color:#808080;font-size:clamp(.9rem,2vw,1.15rem)}
+  .how{margin:0 0 18px;text-align:center;color:#808080;font-size:clamp(.8rem,1.7vw,.95rem)}
+
+  .board{position:relative;display:grid;grid-template-columns:minmax(0,34fr) minmax(0,46fr);
+    column-gap:clamp(34px,11vw,115px);row-gap:clamp(8px,1.6vw,14px);align-items:stretch}
+  svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+  svg.wires line{stroke-width:4;stroke-linecap:round}
+
+  .step,.desc{min-height:clamp(48px,7vw,57px);display:flex;align-items:center;justify-content:center;
+    text-align:center;border:3px solid var(--line);border-radius:12px;background:#fff;
+    font-size:clamp(.8rem,2vw,1.2rem);line-height:1.2;text-wrap:balance}
+  .step{position:relative;padding:6px clamp(22px,3.4vw,30px) 6px 10px}
+  .home{position:absolute;right:calc(var(--chip) / -2 - 2px);top:50%;width:var(--chip);height:var(--chip);
+    margin-top:calc(var(--chip) / -2);border-radius:50%;z-index:2}
+  .home.empty{border:2px dashed #c4c4c4;background:#fff}
+  .row-r{display:flex;align-items:center;min-width:0}
+  .target{flex:none;width:calc(var(--chip) + 2px);height:calc(var(--chip) + 2px);border-radius:50%;
+    border:3px solid var(--line);background:#fff;margin-right:-3px;position:relative;z-index:2;cursor:pointer;
+    display:flex;align-items:center;justify-content:center}
+  .target.over,.target:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .board.picking .target:not(.full){border-color:var(--teal);border-style:dashed}
+  .desc{flex:1;min-width:0;padding:6px 10px}
+  .board{--chip:clamp(32px,4.6vw,42px)}
+
+  .chip{width:var(--chip);height:var(--chip);border-radius:50%;border:0;padding:0;color:#fff;font:inherit;
+    font-weight:900;font-size:clamp(1rem,2.6vw,1.6rem);line-height:1;cursor:grab;touch-action:none;
+    display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;
+    box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .chip:focus-visible{outline:3px solid #222;outline-offset:2px}
+  .chip.sel{outline:3px solid #222;outline-offset:2px}
+  .chip.drag{position:fixed;z-index:50;cursor:grabbing;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+  .chip.ok{background:var(--ok)!important}
+  .chip.bad{background:var(--bad)!important}
+  .chip[disabled]{cursor:default}
+  .target .chip{box-shadow:none}
+
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin-top:22px}
+  button.btn{font:inherit;font-weight:700;font-size:1rem;border-radius:6px;padding:9px 28px;cursor:pointer;
+    border:2px solid var(--teal);background:var(--teal);color:#fff}
+  button.btn.ghost{background:#fff;color:#3a9fab}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  button.btn:focus-visible{outline:3px solid #222;outline-offset:2px}
+  .remember{margin:20px auto 0;max-width:560px;text-align:center;font-size:clamp(1rem,2.4vw,1.25rem);
+    border-left:6px solid var(--teal);background:#eefafc;padding:16px 20px;border-radius:6px}
+  [hidden]{display:none!important}
+
+  .veil{position:fixed;inset:0;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:center;
+    padding:20px;z-index:100}
+  .dialog{width:min(637px,100%);background:#fff;border:3px solid var(--line);border-radius:14px;
+    padding:28px 30px 30px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .badge{width:68px;height:68px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:36px;font-weight:900}
+  .badge.ok{background:var(--ok)} .badge.bad{background:var(--bad)}
+  .dialog h2{margin:0 0 6px;font-size:1.6rem;font-weight:900;color:#404040}
+  .dialog p{margin:0 0 22px;font-size:1.15rem;line-height:1.35}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:no-preference){.chip{transition:background-color .15s}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Match SOP Steps to Fuel Leak Scenario</h1>
+  <p class="sub">Match SOP Steps to fuel leak scenario:</p>
+  <p class="how">Drag each numbered circle to the empty circle beside its matching description, or select a number and then a circle. Then choose Submit.</p>
+
+  <div class="board" id="board">
+    <svg class="wires" id="wires" aria-hidden="true"></svg>
+  </div>
+
+  <div class="bar">
+    <button class="btn" id="submit" disabled>Submit</button>
+    <button class="btn ghost" id="reset">Reset</button>
+  </div>
+  <p class="remember" id="remember" hidden>Remember – creating SOPs is as simple as creating detailed steps.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+</main>
+
+<div class="veil" id="veil" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgText">
+    <div class="badge" id="dlgBadge"></div>
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgText"></p>
+    <button class="btn" id="dlgBtn">Continue</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Content and answer key taken from the original Storyline activity.
+  var STEPS=[
+    {n:1,text:'Contain leak safety',color:'var(--orange)',match:'C'},
+    {n:2,text:'Alert supervisor immediately',color:'var(--red)',match:'E'},
+    {n:3,text:'Secure the area',color:'var(--teal)',match:'F'},
+    {n:4,text:'Shut down nearby electrical systems',color:'var(--orange)',match:'A'},
+    {n:5,text:'Use correct fire extinguisher',color:'var(--red)',match:'D'},
+    {n:6,text:'Document & Report Incident',color:'var(--teal)',match:'B'}
+  ];
+  var DESCS=[
+    {id:'A',text:'Eliminate ignition sources that could cause combustion.'},
+    {id:'B',text:'Log the event to support continuous safety improvement.'},
+    {id:'C',text:'Prevent fuel from spreading using proper tools and containment.'},
+    {id:'D',text:'Suppress fire with the appropriate Class B extinguisher.'},
+    {id:'E',text:'Let leadership know there’s a hazard so protocol can be followed.'},
+    {id:'F',text:'Keep unauthorized personnel away from the danger zone.'}
+  ];
+
+  var board=document.getElementById('board'), wires=document.getElementById('wires');
+  var submitBtn=document.getElementById('submit'), resetBtn=document.getElementById('reset');
+  var veil=document.getElementById('veil'), live=document.getElementById('live');
+  var chips=[], homes={}, targets={}, selected=null, locked=false, dragLine=null;
+
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+
+  STEPS.forEach(function(s,i){
+    var step=el('div','step',s.text); step.style.gridColumn='1'; step.style.gridRow=String(i+1);
+    var home=el('span','home'); step.appendChild(home); homes[s.n]=home;
+    var chip=el('button','chip',String(s.n)); chip.type='button'; chip.style.background=s.color;
+    chip.dataset.n=s.n; chip.dataset.color=s.color;
+    chip.setAttribute('aria-label','Step '+s.n+': '+s.text);
+    home.appendChild(chip); chips.push(chip); board.appendChild(step);
+
+    var d=DESCS[i], row=el('div','row-r'); row.style.gridColumn='2'; row.style.gridRow=String(i+1);
+    var t=el('div','target'); t.tabIndex=0; t.setAttribute('role','button'); t.dataset.id=d.id;
+    t.setAttribute('aria-label','Drop circle for: '+d.text);
+    row.appendChild(t); row.appendChild(el('div','desc',d.text)); targets[d.id]=t; board.appendChild(row);
+  });
+
+  function center(node){var r=node.getBoundingClientRect(), b=board.getBoundingClientRect();
+    return {x:r.left+r.width/2-b.left, y:r.top+r.height/2-b.top};}
+
+  function drawWires(){
+    while(wires.firstChild) wires.removeChild(wires.firstChild);
+    chips.forEach(function(c){
+      var t=c.parentNode.classList.contains('target')?c.parentNode:null;
+      if(!t) return;
+      addLine(center(homes[c.dataset.n]), center(t), c.dataset.color);
+    });
+    if(dragLine) addLine(dragLine.a, dragLine.b, dragLine.color);
+  }
+  function addLine(a,b,color){
+    var l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',a.x);l.setAttribute('y1',a.y);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y);
+    l.style.stroke=color; wires.appendChild(l);
+  }
+
+  function refresh(){
+    var placed=0;
+    chips.forEach(function(c){ if(c.parentNode.classList.contains('target')) placed++; });
+    Object.keys(homes).forEach(function(n){ homes[n].classList.toggle('empty', !homes[n].firstChild); });
+    Object.keys(targets).forEach(function(id){ targets[id].classList.toggle('full', !!targets[id].firstChild); });
+    submitBtn.disabled = locked || placed<chips.length;
+    board.classList.toggle('picking', !!selected);
+    drawWires();
+  }
+  function clearMarks(c){ c.classList.remove('ok','bad'); c.textContent=c.dataset.n; }
+  function sendHome(c){ clearMarks(c); homes[c.dataset.n].appendChild(c); }
+  function place(c,t){
+    var occupant=t.firstChild;
+    if(occupant && occupant!==c) sendHome(occupant);
+    clearMarks(c); t.appendChild(c);
+    live.textContent='Step '+c.dataset.n+' placed.';
+  }
+  function select(c){ if(selected) selected.classList.remove('sel'); selected=c; if(c) c.classList.add('sel'); refresh(); }
+
+  // Drag with mouse, touch or pen; a press without movement selects the chip instead.
+  chips.forEach(function(c){
+    var start=null, moved=false, size=0;
+    c.addEventListener('pointerdown',function(e){
+      if(locked || e.button>0) return;
+      start={x:e.clientX,y:e.clientY}; moved=false;
+      try{c.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    c.addEventListener('pointermove',function(e){
+      if(!start) return;
+      if(!moved && Math.hypot(e.clientX-start.x,e.clientY-start.y)<5) return;
+      if(!moved){ moved=true; size=c.getBoundingClientRect().width; select(null);
+        c.style.width=c.style.height=size+'px'; c.classList.add('drag'); }
+      c.style.left=(e.clientX-size/2)+'px'; c.style.top=(e.clientY-size/2)+'px';
+      var b=board.getBoundingClientRect();
+      dragLine={a:center(homes[c.dataset.n]), b:{x:e.clientX-b.left,y:e.clientY-b.top}, color:c.dataset.color};
+      var over=hit(e.clientX,e.clientY);
+      Object.keys(targets).forEach(function(id){ targets[id].classList.toggle('over', targets[id]===over); });
+      drawWires(); e.preventDefault();
+    });
+    function end(e){
+      if(!start) return; start=null;
+      if(!moved) return;
+      c.classList.remove('drag'); c.style.left=c.style.top=c.style.width=c.style.height='';
+      dragLine=null;
+      Object.keys(targets).forEach(function(id){ targets[id].classList.remove('over'); });
+      var t=e.type==='pointerup'?hit(e.clientX,e.clientY):null;
+      if(t) place(c,t); else sendHome(c);
+      c.dataset.justDragged='1'; setTimeout(function(){ delete c.dataset.justDragged; },0);
+      refresh();
+    }
+    c.addEventListener('pointerup',end); c.addEventListener('pointercancel',end);
+    c.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(locked || c.dataset.justDragged) return;
+      select(selected===c?null:c);
+    });
+  });
+  function hit(x,y){
+    var best=null, bestD=1e9;
+    Object.keys(targets).forEach(function(id){
+      var r=targets[id].getBoundingClientRect(), d=Math.hypot(x-(r.left+r.width/2), y-(r.top+r.height/2));
+      if(d<bestD){bestD=d;best=targets[id];}
+    });
+    return best && bestD<=best.getBoundingClientRect().width*0.9 ? best : null;
+  }
+  Object.keys(targets).forEach(function(id){
+    var t=targets[id];
+    function act(){ if(locked||!selected) return; var c=selected; select(null); place(c,t); refresh(); c.focus(); }
+    t.addEventListener('click',act);
+    t.addEventListener('keydown',function(e){ if(e.target===t && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); act(); } });
+  });
+  Object.keys(homes).forEach(function(n){
+    homes[n].addEventListener('click',function(){
+      if(locked||!selected||selected.dataset.n!==n) return;
+      var c=selected; select(null); sendHome(c); refresh();
+    });
+  });
+
+  var onContinue=null;
+  function dialog(ok,title,text,then){
+    var b=document.getElementById('dlgBadge'); b.className='badge '+(ok?'ok':'bad'); b.textContent=ok?'✓':'✕';
+    document.getElementById('dlgTitle').textContent=title;
+    document.getElementById('dlgText').textContent=text;
+    onContinue=then; veil.hidden=false; document.getElementById('dlgBtn').focus();
+  }
+  document.getElementById('dlgBtn').addEventListener('click',function(){ veil.hidden=true; var f=onContinue; onContinue=null; if(f) f(); });
+
+  submitBtn.addEventListener('click',function(){
+    select(null);
+    var wrong=[];
+    chips.forEach(function(c){
+      var s=STEPS[c.dataset.n-1], good=c.parentNode.dataset.id===s.match;
+      c.classList.add(good?'ok':'bad'); c.textContent=good?'✓':'✕';
+      if(!good) wrong.push(c);
+    });
+    locked=true; refresh();
+    if(!wrong.length){
+      chips.forEach(function(c){ c.disabled=true; });
+      dialog(true,'Correct','Excellent Job! You are now on your way to building an effective SOP!',function(){
+        document.getElementById('remember').hidden=false; resetBtn.textContent='Start over'; resetBtn.focus();
+      });
+    }else{
+      dialog(false,'Incorrect','Not Quite – try again!',function(){
+        wrong.forEach(sendHome); locked=false; refresh(); wrong[0].focus();
+      });
+    }
+  });
+  resetBtn.addEventListener('click',function(){
+    locked=false; select(null);
+    chips.forEach(function(c){ c.disabled=false; sendHome(c); });
+    document.getElementById('remember').hidden=true; resetBtn.textContent='Reset'; refresh();
+  });
+
+  window.addEventListener('resize',drawWires);
+  if(window.ResizeObserver) new ResizeObserver(drawWires).observe(board);
+  refresh();
+})();
+</script>
+</body>
+</html>
